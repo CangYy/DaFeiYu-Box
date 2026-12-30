@@ -1,0 +1,8 @@
+name: astrbot_plugin_chat_archive
+display_name: 聊天原文归档
+desc: 把每条用户消息和机器人回复的原文永久写入 SQLite，不裁剪、不轮转、不自动清理
+help: 无需命令；启用后自动记录。数据库默认在 <BOX_ROOT>\archive\chat_archive.db
+version: v0.1.0
+author: dafeiyu
+support_platforms:
+  - aiocqhttp

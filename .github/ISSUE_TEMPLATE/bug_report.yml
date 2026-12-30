@@ -1,0 +1,51 @@
+name: 问题反馈 (Bug Report)
+description: 反馈安装、运行、3091 控制台或插件异常
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！**提交前请务必遮盖 API Key、QQ 号、Cookie 与私人聊天记录，严禁直接粘贴 `secrets.env`！**
+  - type: input
+    id: version
+    attributes:
+      label: DaFeiYu-Box 版本
+      placeholder: "例如 v0.1.0（来自 GitHub Release 压缩包或 git commit）"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 部署形态与协议模式
+      options:
+        - 便携 ZIP + uv 一键安装（内置 SnowLuma）
+        - 便携 ZIP + uv 一键安装（外部 NapCat / LLOneBot）
+        - 源码 git clone 部署
+        - 仅体验 3091 控制与调试中心（未连 QQ）
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤与现象
+      description: 清晰描述触发问题的操作、预期结果与实际报错
+      placeholder: |
+        1. 解压到 D:\DaFeiYu-Box 并双击 install.cmd
+        2. 打开 http://127.0.0.1:3091/ 点击...
+        3. 出现报错...
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Doctor 体检输出（脱敏）
+      description: 请运行 `runtime\python\Scripts\python.exe engine\scripts\dfy_box.py doctor` 并粘贴输出
+      render: text
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 隐私确认
+      options:
+        - label: 我已确认以上内容不包含任何明文 API Key、Token 或隐私数据
+          required: true

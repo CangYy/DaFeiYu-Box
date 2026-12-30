@@ -1,0 +1,7 @@
+name: astrbot_plugin_dafeiyu_dsh
+display_name: 电脑操控（反重力主 / DSH备）
+desc: 大肥鱼专属：仅限主人双 QQ 私聊与桌宠会话，整机秒级只读感知/看屏/20文件直发；电脑任务默认走反重力（Gemini 4 Hydrogen High），额度不足或网络异常时自动无缝回退 DSH（百炼 deepseek-v4.1-flash-1214）。
+version: v1.3.2
+author: dafeiyu
+repo: ""
+dependencies: []

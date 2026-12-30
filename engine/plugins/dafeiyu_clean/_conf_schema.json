@@ -1,0 +1,182 @@
+{
+  "character_name": {
+    "description": "角色显示名称（留空使用中性占位名）",
+    "type": "string",
+    "default": ""
+  },
+  "owner_address": {
+    "description": "称呼主人的默认称谓（留空默认按人设）",
+    "type": "string",
+    "default": ""
+  },
+  "short_bio": {
+    "description": "角色简短背景（供内部自省参考，留空仅读取 persona.md）",
+    "type": "string",
+    "default": ""
+  },
+  "bot_qq": {
+    "description": "机器人 QQ 号",
+    "type": "string",
+    "default": ""
+  },
+  "owner_qqs": {
+    "description": "主人 QQ 列表（私聊上下文合一）",
+    "type": "list",
+    "default": []
+  },
+  "owner_umos": {
+    "description": "主人会话 UMO 列表",
+    "type": "list",
+    "default": []
+  },
+  "protocol_mode": {
+    "description": "QQ 协议模式（managed_snowluma 或 external_onebot）",
+    "type": "string",
+    "default": "managed_snowluma"
+  },
+  "replay_missed_on_restart": {
+    "description": "重启后扫描 SnowLuma 历史库补发漏消息（external_onebot 自动跳过）",
+    "type": "bool",
+    "default": true
+  },
+  "burst_merge_window_sec": {
+    "description": "私聊连发静默合并窗口（秒）",
+    "type": "float",
+    "default": 5.0
+  },
+  "burst_merge_max_sec": {
+    "description": "单批连发等待总上限（秒）",
+    "type": "float",
+    "default": 15.0
+  },
+  "respect_model_newlines": {
+    "description": "尊重模型自然换行拆气泡",
+    "type": "bool",
+    "default": true
+  },
+  "max_reply_bubbles": {
+    "description": "单轮最大拆分气泡数",
+    "type": "int",
+    "default": 4
+  },
+  "direct_main_arch": {
+    "description": "启用 2-Call 旗舰直连架构",
+    "type": "bool",
+    "default": true
+  },
+  "unified_stage1_router": {
+    "description": "启用 Stage 1 合并轻路由",
+    "type": "bool",
+    "default": true
+  },
+  "flagship_self_decides_voice": {
+    "description": "由主模型亲自决定发文字或带标签语音",
+    "type": "bool",
+    "default": true
+  },
+  "native_flagship_vision": {
+    "description": "原图直传主模型（false=由独立视觉观察模型事无巨细转述）",
+    "type": "bool",
+    "default": false
+  },
+  "dynamic_tool_gating": {
+    "description": "按当前语境动态隐藏无关工具 Schema",
+    "type": "bool",
+    "default": true
+  },
+  "short_term_pool_enabled": {
+    "description": "旧 20 槽短期池开关",
+    "type": "bool",
+    "default": false
+  },
+  "context_rounds_min": {
+    "description": "主上下文最少轮数",
+    "type": "int",
+    "default": 1
+  },
+  "context_rounds_default": {
+    "description": "主上下文默认轮数",
+    "type": "int",
+    "default": 15
+  },
+  "context_rounds_max": {
+    "description": "主上下文最大轮数",
+    "type": "int",
+    "default": 40
+  },
+  "reflection_rounds": {
+    "description": "路由回顾对话最大轮数",
+    "type": "int",
+    "default": 40
+  },
+  "max_pinned_rounds": {
+    "description": "路由最多置顶轮数",
+    "type": "int",
+    "default": 6
+  },
+  "gif_storyboard_frames": {
+    "description": "动图分镜抽帧数",
+    "type": "int",
+    "default": 6
+  },
+  "image_max_long_edge": {
+    "description": "看图规范化最大长边像素",
+    "type": "int",
+    "default": 1600
+  },
+  "silent_token": {
+    "description": "静默留白标记",
+    "type": "string",
+    "default": "[SILENT]"
+  },
+  "voice_mode": {
+    "description": "语音模式（disabled / local_breeze / cloud_openai_tts）",
+    "type": "string",
+    "default": "disabled"
+  },
+  "voice_tags": {
+    "description": "允许模型使用的语音情绪标签列表",
+    "type": "list",
+    "default": ["[笑]", "[轻笑]", "[叹气]", "[哈欠]", "[耳语]", "[清嗓子]", "[咳嗽]"]
+  },
+  "strip_action_brackets": {
+    "description": "语音剥离括号动作",
+    "type": "bool",
+    "default": true
+  },
+  "asr_emotion_passthrough": {
+    "description": "透传 SenseVoice 副语言情绪提示",
+    "type": "bool",
+    "default": true
+  },
+  "chat_provider_id": {
+    "description": "主回复模型 Provider ID",
+    "type": "string",
+    "default": "dfy/chat_main"
+  },
+  "router_provider_id": {
+    "description": "轻路由模型 Provider ID",
+    "type": "string",
+    "default": "dfy/router_fast"
+  },
+  "vision_image_provider_id": {
+    "description": "静图/动图视觉观察 Provider ID",
+    "type": "string",
+    "default": "dfy/vision_image"
+  },
+  "vision_video_provider_id": {
+    "description": "视频宫格 Provider ID",
+    "type": "string",
+    "default": "dfy/vision_video"
+  },
+  "memory_writer_provider_id": {
+    "description": "长期记忆写入 Provider ID",
+    "type": "string",
+    "default": "dfy/memory_writer"
+  },
+  "hub_events_url": {
+    "description": "3091 状态事件推送地址",
+    "type": "string",
+    "default": "http://127.0.0.1:3091/api/v1/events/publish"
+  }
+}

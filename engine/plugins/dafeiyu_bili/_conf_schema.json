@@ -1,0 +1,181 @@
+{
+  "enable": {
+    "description": "总开关：发 B 站链接时要不要去看",
+    "type": "bool",
+    "default": true
+  },
+  "allowed_senders": {
+    "description": "只处理这些 QQ 号发的链接（留空表示谁发都看）",
+    "type": "list",
+    "default": [
+      "",
+      ""
+    ]
+  },
+  "group_enable": {
+    "description": "群里也看（关掉就只在私聊看）",
+    "type": "bool",
+    "default": true
+  },
+  "max_seconds": {
+    "description": "最多听前多少秒的音频（默认 2 小时，再长就只转前面这段）",
+    "type": "int",
+    "default": 7200
+  },
+  "max_chars": {
+    "description": "转写文字最多塞多少字给她（1 小时大约 1.5 万字，2 小时大约 3 万字）",
+    "type": "int",
+    "default": 35000
+  },
+  "enable_frames": {
+    "description": "要不要截画面给她看",
+    "type": "bool",
+    "default": true
+  },
+  "direct_frames": {
+    "description": "抽到的画面先直连 AstrBot 视觉模型，再把实际观察交给聊天模型",
+    "type": "bool",
+    "default": true,
+    "hint": "开启后不需要聊天主模型本身支持图片；视觉失败时才回退为直接附帧。"
+  },
+  "vision_provider_id": {
+    "description": "画面直连使用的 AstrBot 图片 provider id（留空=默认图片转述 provider）",
+    "type": "string",
+    "default": ""
+  },
+  "vision_batch": {
+    "description": "每次直连视觉模型最多看几张拼图",
+    "type": "int",
+    "default": 4,
+    "hint": "拼图本身已包含多帧；默认 4 张一组，避免一次塞入 40 张大图。"
+  },
+  "video_quality": {
+    "type": "string",
+    "description": "截画面用多清楚的视频流",
+    "default": "720p",
+    "options": [
+      "auto",
+      "1080p",
+      "720p",
+      "480p"
+    ],
+    "hint": "1080p = 先要 1080，预估体积超过 video_size_limit_mb 就自动退 720，再不行 480/360；720p = 永远不拿 1080；auto = 从最高档开始试。"
+  },
+  "max_frames": {
+    "description": "截几张画面",
+    "type": "int",
+    "default": 6
+  },
+  "frame_long_edge": {
+    "type": "int",
+    "description": "截图的长边像素",
+    "default": 1280,
+    "hint": "1280 看字幕够清楚；768 更省 token；1920 更清楚但一张图更贵。"
+  },
+  "frame_max_duration": {
+    "description": "视频超过这么多秒就不截画面了（默认 2 小时）",
+    "type": "int",
+    "default": 7200
+  },
+  "video_size_limit_mb": {
+    "description": "下视频抽帧时最多下多少 MB（1 小时 360p 大约 200 MB）",
+    "type": "int",
+    "default": 2500,
+    "hint": "单条视频流的体积上限（MB）。1080 长视频大概 1 小时 1 GB 上下，调到 2500 才装得下 1 小时以上的 1080。"
+  },
+  "audio_size_limit_mb": {
+    "description": "下音频时最多下多少 MB（1 小时大约 60 MB）",
+    "type": "int",
+    "default": 400
+  },
+  "keep_frames": {
+    "description": "画面留在对话里（每轮都带图，多花钱）",
+    "type": "bool",
+    "default": false
+  },
+  "cache_hours": {
+    "description": "同一个视频多久内不重复解析",
+    "type": "int",
+    "default": 12
+  },
+  "share_ttl": {
+    "description": "分享卡片记多久（秒）：群里先分享、过多久内 @ 她还算数",
+    "type": "int",
+    "default": 180
+  },
+  "ffmpeg_path": {
+    "description": "ffmpeg.exe 的位置（留空自动找）",
+    "type": "string",
+    "default": ""
+  },
+  "sessdata": {
+    "type": "string",
+    "description": "B 站登录 cookie（只要 SESSDATA= 那一段，不填就免登录）",
+    "default": "",
+    "hint": "浏览器登录 bilibili.com → F12 → Application → Cookies → 复制 SESSDATA 的值。填了才能看 720P/1080P 的画面；只存在这台电脑本地。"
+  },
+  "asr_dir": {
+    "description": "本机语音识别文件夹（留空自动找）",
+    "type": "string",
+    "default": ""
+  },
+  "grid_frames": {
+    "description": "0 = 按片长自动（用 grid_per_minute）；填 9 就是九宫格；填别的数=固定格数",
+    "type": "int",
+    "default": 0
+  },
+  "grid_cell_edge": {
+    "description": "每一格的长边像素（640 够看清字幕，越大越费 token）",
+    "type": "int",
+    "default": "640"
+  },
+  "grid_sampling": {
+    "description": "选帧方式：midpoint=首尾+变化最大帧取中点（推荐，一格一景），scene=分段取变化最大，interval=均匀铺满",
+    "type": "string",
+    "default": "scene",
+    "hint": "开启 grid_tier_auto 时统一使用 scene，即每个时间段取画面变化最大的帧。"
+  },
+  "vision_config": {
+    "description": "astrbot_plugin_vision 的配置文件路径（九宫格走它）",
+    "type": "string",
+    "default": ""
+  },
+  "grid_per_minute": {
+    "type": "int",
+    "description": "每分钟多少格（16 = 每分钟满一个十六宫格）",
+    "default": 16
+  },
+  "library_enable": {
+    "type": "bool",
+    "description": "看过的 B 站视频存进视频库（和逛B站共用一个库）",
+    "default": true
+  },
+  "library_dir": {
+    "type": "string",
+    "description": "视频库目录，留空=用逛B站那个 kept",
+    "default": ""
+  },
+  "grid_layout": {
+    "type": "string",
+    "description": "4x4=十六宫格（默认）；留空=用插件自带九宫格；也支持 5x5",
+    "default": "4x4"
+  },
+  "grid_tier_auto": {
+    "type": "bool",
+    "default": true,
+    "description": "按时长自动分档拼图",
+    "hint": "≤3 分钟 1 帧/2秒（横屏 3列x4行、竖屏 4列x3行）；3–30 分钟 16 帧/分钟（横屏 4x4、竖屏 5x5）；>30 分钟 9 帧/分钟（横屏 4x4、竖屏 5x5）。所有档位按画面变化最大选帧；开这个以后 grid_layout / grid_per_minute 只作回退用。"
+  },
+  "grid_target_area": {
+    "type": "int",
+    "default": 3200000,
+    "description": "一张拼图的目标总像素",
+    "hint": "横竖两种布局都按这个面积自动算格子宽度，保证两种拼图大小接近（3.2M ≈ 1k tokens）。"
+  },
+  "grid_max_sheets": {
+    "type": "int",
+    "default": 40,
+    "description": "一条视频最多拼几张",
+    "hint": "防止超长视频拼出海量图片撑爆上下文；40 张约 4 万 tokens。"
+  }
+}

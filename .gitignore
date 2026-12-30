@@ -1,0 +1,60 @@
+# User private data (NEVER commit to Git)
+userdata/
+private/
+.env
+*.env
+!engine/templates/secrets.example.env
+*secret*
+!engine/control_hub/ssot/secrets_store.py
+!engine/templates/secrets.example.env
+!tests/test_*
+.credentials.yaml
+
+# Portable runtimes, models, and large binaries (downloaded via manifest)
+runtime/
+dist/
+build/
+*.gguf
+*.onnx
+*.bin
+*.pth
+*.breeze
+*.exe
+*.dll
+*.zip
+*.7z
+*.tar.gz
+
+# Databases, logs, backups, caches
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+*.jsonl
+*.bak
+*.bak-*
+logs/
+backups/
+archive/
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Keys/certificates
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*

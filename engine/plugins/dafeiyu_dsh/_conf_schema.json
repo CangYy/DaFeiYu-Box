@@ -1,0 +1,158 @@
+{
+  "enable": {
+    "description": "启用电脑操控（DSH）",
+    "type": "bool",
+    "hint": "关闭后所有会话（含主人私聊与桌宠）均无法查看或操控电脑",
+    "default": true
+  },
+  "owner_session": {
+    "description": "主人 QQ 私聊会话（UMO，多号用逗号分隔）",
+    "type": "string",
+    "hint": "非列表内的私聊会话及其桌宠会话一律禁用",
+    "default": ""
+  },
+  "pet_session_id": {
+    "description": "桌宠会话 ID 后缀",
+    "type": "string",
+    "default": "desk-pet"
+  },
+  "dsh_root": {
+    "description": "DeepSeek Harness 安装目录",
+    "type": "string",
+    "default": ""
+  },
+  "default_engine": {
+    "description": "默认电脑操控引擎（agy 或 dsh）",
+    "type": "string",
+    "default": "agy"
+  },
+  "agy_exe": {
+    "description": "反重力 CLI（agy.exe）路径",
+    "type": "string",
+    "default": ""
+  },
+  "agy_model": {
+    "description": "反重力无头执行模型",
+    "type": "string",
+    "default": "Gemini 4 Hydrogen (High)"
+  },
+  "agy_project": {
+    "description": "反重力桌面端关联项目 ID（让操作记录直接显示在桌面端侧栏）",
+    "type": "string",
+    "default": "259fa111-e591-44e5-a466-f6db102bbad1"
+  },
+  "dsh_model": {
+    "description": "DSH 执行默认模型（百炼 DashScope）",
+    "type": "string",
+    "default": "deepseek-v4.1-flash-1214"
+  },
+  "dsh_effort": {
+    "description": "DSH 执行思考强度（off / low / medium / high）",
+    "type": "string",
+    "default": "medium"
+  },
+  "workdir": {
+    "description": "DSH 主工作区目录（角色的工作站）",
+    "type": "string",
+    "default": "E:\\角色的工作站"
+  },
+  "allowed_c_dirs": {
+    "description": "C 盘常用工作目录（逗号分隔，供工作区扩展）",
+    "type": "string",
+    "hint": "C 盘仅禁止修改系统核心目录（Windows/Program Files/ProgramData/AppData），其余个人目录与 D/E 盘均可放开操作",
+    "default": ""
+  },
+  "notify_after_seconds": {
+    "description": "任务超过多少秒发送一次自然等待过渡（秒）",
+    "type": "int",
+    "default": 20
+  },
+  "sync_wait_seconds": {
+    "description": "单轮同步等待上限（超时自动转后台继续跑，秒）",
+    "type": "int",
+    "default": 60
+  },
+  "bg_timeout_seconds": {
+    "description": "后台任务硬超时上限（秒）",
+    "type": "int",
+    "default": 600
+  },
+  "confirm_ttl_seconds": {
+    "description": "写/执行任务待确认有效期（秒）",
+    "type": "int",
+    "default": 300
+  },
+  "session_ttl_seconds": {
+    "description": "续聊 DSH 会话保留时间（秒）",
+    "type": "int",
+    "default": 1800
+  },
+  "max_result_chars": {
+    "description": "返回给大肥鱼的结果最大字数",
+    "type": "int",
+    "default": 1800
+  },
+  "max_send_files": {
+    "description": "单次任务或批量回传文件上限",
+    "type": "int",
+    "default": 20
+  },
+  "max_file_mb": {
+    "description": "单个回传文件最大体积（MB）",
+    "type": "int",
+    "default": 80
+  },
+  "computer_use_enabled": {
+    "description": "启用混合式视觉控屏（Computer Use）",
+    "type": "bool",
+    "hint": "开启后主人私聊与桌宠可通过 control_pc_screen / /screen 直接视觉操控电脑桌面",
+    "default": true
+  },
+  "computer_use_engine": {
+    "description": "视觉控屏主规划引擎（dashscope 或 agy）",
+    "type": "string",
+    "hint": "dashscope 直连百炼 ds1214（约1–2秒/步极速）；设为 agy 则优先反重力只读规划并异常回退 ds1214",
+    "default": "dashscope"
+  },
+  "computer_use_agy_model": {
+    "description": "反重力视觉控屏可选模型 ID",
+    "type": "string",
+    "default": "gemini-helium-high"
+  },
+  "computer_use_fallback_model": {
+    "description": "百炼视觉控屏模型 ID",
+    "type": "string",
+    "default": "qwen3-vl-plus"
+  },
+  "computer_use_fallback_effort": {
+    "description": "百炼视觉控屏默认思考强度（off / low / medium / high，停滞时自动升档 high）",
+    "type": "string",
+    "default": "medium"
+  },
+  "computer_use_max_steps": {
+    "description": "单次视觉控屏最大步数",
+    "type": "int",
+    "default": 15
+  },
+  "computer_use_timeout_seconds": {
+    "description": "单次视觉控屏总超时上限（秒）",
+    "type": "int",
+    "default": 150
+  },
+  "computer_use_send_final_screenshot": {
+    "description": "视觉控屏完成后默认回传最终结果截图到 QQ",
+    "type": "bool",
+    "default": true
+  },
+  "computer_use_ocr_enabled": {
+    "description": "启用常驻 CPU RapidOCR (ONNX) 优先 + WinRT OCR 回退文字定位",
+    "type": "bool",
+    "hint": "0 显存占用，显著提升 Kazumi/Flutter/WebView/暗色小字等无 UIA 软件点击精度",
+    "default": true
+  },
+  "computer_use_progress_notify_seconds": {
+    "description": "视觉控屏超过指定秒数时发一条轻量进度提醒（0 关闭）",
+    "type": "int",
+    "default": 12
+  }
+}

@@ -1,0 +1,191 @@
+# DaFeiYu-Box 统一生态配置模板（SSOT 示例）
+# 实际运行配置位于 userdata/config/ecosystem.yaml（不进 Git）
+
+schema_version: 1
+
+identity:
+  bot_qq: ""
+  owner_qqs: []
+  owner_whitelist_only: true
+  proactive_rotate_hours: 0
+
+protocol:
+  mode: "managed_snowluma"      # managed_snowluma | external_onebot
+  onebot_ws_host: "127.0.0.1"
+  onebot_ws_port: 6199
+  snowluma_http_port: 3000
+  snowluma_ws_port: 3001
+  snowluma_webui_port: 5099
+  replay_missed_on_restart: true
+
+character:
+  display_name: ""
+  persona_file: "userdata/prompts/persona.md"
+  style_overrides_file: "userdata/prompts/style_overrides.yaml"
+  burst_merge_window_sec: 5.0
+  burst_merge_max_sec: 15.0
+  respect_model_newlines: true
+  max_reply_bubbles: 4
+
+models:
+  preset: "single_key_minimal"  # single_key_minimal | multi_slot_flagship | budget_saver
+  providers:
+    primary:
+      kind: "openai_compatible"
+      label: "Primary OpenAI-Compatible"
+      base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+      api_key_env: "DFY_PRIMARY_API_KEY"
+  slots:
+    chat_main:
+      provider: "primary"
+      model: "deepseek-v4-pro"
+      temperature: 0.9
+      thinking_budget: 320
+      enable_thinking: true
+      max_tokens: 2048
+      fallbacks: []
+    router_fast:
+      provider: "primary"
+      model: "deepseek-v4.1-flash-1214"
+      temperature: 0.2
+      enable_thinking: false
+      max_tokens: 512
+      fallbacks: []
+    vision_image:
+      provider: "primary"
+      model: "qwen4-35b-a3b"
+      temperature: 0.2
+      enable_thinking: false
+      max_tokens: 1600
+      fallbacks: []
+    vision_video:
+      provider: "primary"
+      model: "deepseek-v4.1-flash-1214"
+      temperature: 0.2
+      enable_thinking: false
+      max_tokens: 1200
+      fallbacks: []
+    memory_writer:
+      provider: "primary"
+      model: "deepseek-v4-pro"
+      temperature: 0.3
+      enable_thinking: false
+      max_tokens: 4096
+      fallbacks: []
+    embedding:
+      backend: "cloud_api"      # local_llama_swap | cloud_api
+      provider: "primary"
+      model: "text-embedding-v3"
+      local_url: "http://127.0.0.1:11434/v1"
+      local_model: "qwen3-embedding-0.6b"
+    reranker:
+      enabled: false
+      backend: "local_llama_swap"
+      local_url: "http://127.0.0.1:11434/v1/rerank"
+      local_model: "bge-reranker-v2-m3"
+
+pipeline:
+  direct_main_arch: true
+  unified_stage1_router: true
+  flagship_self_decides_voice: true
+  native_flagship_vision: false
+  dynamic_tool_gating: true
+  short_term_pool_enabled: false
+  context_rounds_min: 1
+  context_rounds_default: 15
+  context_rounds_max: 40
+  reflection_rounds: 40
+  max_pinned_rounds: 6
+  gif_storyboard_frames: 6
+  image_max_long_edge: 1600
+  silent_token: "[SILENT]"
+
+memory:
+  enabled: true
+  storage_backend: "sqlite_vec"
+  recall_top_k: 6
+  min_similarity: 0.2
+  reflection_trigger_rounds: 30
+  emotion_weight_enabled: true
+  health_guard_enabled: true
+  health_gap_hours: 12
+  chat_archive_enabled: true
+  chat_archive_groups: false
+
+emotion:
+  enabled: true
+  proactive_enabled: true
+  cooldown_hours: 3.0
+  min_idle_minutes: 45
+  daily_limit: 6
+  anti_spam: true
+  sleep_start_hour: 0
+  sleep_end_hour: 8
+  stay_up_probability: 0.2
+  growth_enabled: true
+  growth_settle_days: 3
+  signature_enabled: true
+  signature_daily_self_limit: 2
+
+voice:
+  mode: "disabled"              # disabled | local_breeze | cloud_openai_tts
+  proxy_port: 8137
+  breeze_port: 8138
+  asr_port: 8139
+  breeze_idle_unload_sec: 12.0
+  breeze_start_timeout_sec: 180.0
+  breeze_voice_name: "default"
+  strip_action_brackets: true
+  voice_tags:
+    - "[笑]"
+    - "[轻笑]"
+    - "[叹气]"
+    - "[哈欠]"
+    - "[耳语]"
+    - "[清嗓子]"
+    - "[咳嗽]"
+  asr_enabled: false
+  asr_emotion_passthrough: true
+  cloud_tts_base_url: ""
+  cloud_tts_model: "tts-1"
+  cloud_tts_voice: "alloy"
+
+modules:
+  web_search:
+    enabled: true
+    engine: "keenable"
+    max_links: 3
+    max_text_chars: 6000
+    render_timeout_sec: 15
+    keep_screenshot: false
+  media:
+    enabled: false
+    bili_quality: "720p"
+    bili_max_seconds: 7200
+    video_grid_per_minute: 16
+  stickers:
+    enabled: false
+    dedupe_recent: 12
+    send_as_qq_sticker: true
+  pc_control:
+    enabled: false
+    require_confirm_high_risk: true
+    default_engine: "dsh"
+    screen_vision_slot: "router_fast"
+    mouse_abort_px: 150
+    send_final_screenshot: true
+  backup:
+    enabled: false
+    target_dir: ""
+    kopia_enabled: false
+    schedule_hour: 4
+    schedule_minute: 30
+    retain_log_days: 30
+
+hub:
+  host: "127.0.0.1"
+  port: 3091
+  astrbot_http_port: 6185
+  auto_open_browser: true
+  prefer_app_window: true
+  sse_max_clients: 16

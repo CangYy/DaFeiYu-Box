@@ -1,0 +1,7 @@
+name: astrbot_plugin_dafeiyu_web
+display_name: 看网页与联网查证
+desc: 大肥鱼专属：发来的链接会无头打开截图读正文；遇到不确定的新模型/新事实可自动调用 search_web（纯 Keenable 独立搜索引擎，零模型费）核实后再答。
+version: v1.2.0
+author: dafeiyu
+repo: ""
+dependencies: []

@@ -1,0 +1,154 @@
+{
+  "manifest_version": 1,
+  "project": "DaFeiYu-Box",
+  "target_os": "windows-x64",
+  "core": {
+    "id": "core",
+    "name": "Core 核心底座（零显卡可跑）",
+    "description": "便携 Python 3.12 + AstrBot 4.x + 2-Call 编排引擎 + 长期记忆 + 情绪主动 + Keenable 免费联网 + 原文归档 + 3091 集成调试中心",
+    "requires_gpu": false,
+    "estimated_size_mb": 260,
+    "components": [
+      {
+        "id": "python-portable",
+        "version": "3.12.16",
+        "install_dir": "runtime/python",
+        "source_type": "uv_python",
+        "spec": "3.12",
+        "sha256": ""
+      },
+      {
+        "id": "astrbot",
+        "version": "4.29.4",
+        "install_dir": "runtime/astrbot",
+        "source_type": "pip",
+        "spec": "astrbot>=4.20,<5.0",
+        "sha256": ""
+      },
+      {
+        "id": "snowluma-optional",
+        "version": "latest",
+        "install_dir": "runtime/snowluma",
+        "source_type": "manual_or_release",
+        "optional_when": "protocol.mode == 'external_onebot'",
+        "homepage": "https://github.com/SnowLuma",
+        "sha256": ""
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": "local-retrieval-cpu",
+      "name": "本地 CPU 零显存记忆检索包（llama-swap + Qwen3-Embedding + Reranker）",
+      "description": "零显存本地向量检索与精排，彻底免除 Embedding API 费用；无独显电脑亦可流畅运行",
+      "default_enabled": false,
+      "requires_gpu": false,
+      "estimated_size_mb": 1350,
+      "ports": [11434],
+      "assets": [
+        {
+          "name": "llama-swap",
+          "install_path": "runtime/llama/llama-swap.exe",
+          "url": "https://github.com/mostlygeek/llama-swap/releases/latest",
+          "sha256": ""
+        },
+        {
+          "name": "llama-server",
+          "install_path": "runtime/llama/bin/llama-server.exe",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/latest",
+          "sha256": ""
+        },
+        {
+          "name": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+          "install_path": "runtime/llama/models/Qwen3-Embedding-0.6B-Q8_0.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF",
+          "sha256": ""
+        },
+        {
+          "name": "bge-reranker-v2-m3-Q8_0.gguf",
+          "install_path": "runtime/llama/models/bge-reranker-v2-m3-Q8_0.gguf",
+          "url": "https://huggingface.co/gpustack/bge-reranker-v2-m3-GGUF",
+          "sha256": ""
+        }
+      ]
+    },
+    {
+      "id": "voice-pack",
+      "name": "本地语音包（Breeze TTS 2 按需卸卡 + SenseVoice CPU ASR）",
+      "description": "支持 7 种情感语音标签、用完 12 秒自动卸载回 0MB 显存，以及本地 CPU ~150ms 语音识别与情绪副语言透传；无独显用户可在 3091 改选云端 OpenAI 兼容 TTS",
+      "default_enabled": false,
+      "requires_gpu": true,
+      "min_vram_gb": 6,
+      "estimated_size_mb": 3850,
+      "ports": [8137, 8138, 8139],
+      "assets": [
+        {
+          "name": "breeze-tts-2-vulkan",
+          "install_path": "runtime/voice/tts/breeze-server.exe",
+          "url": "https://github.com/MediaTek-Research/Breeze2-TTS/releases",
+          "sha256": ""
+        },
+        {
+          "name": "breeze-tts-2-q8_0.gguf",
+          "install_path": "runtime/voice/models/breeze-tts-2-q8_0.gguf",
+          "url": "https://huggingface.co/MediaTek-Research",
+          "sha256": ""
+        },
+        {
+          "name": "sensevoice-int8-onnx",
+          "install_path": "runtime/voice/asr/model.int8.onnx",
+          "url": "https://github.com/k2-fsa/sherpa-onnx/releases",
+          "sha256": ""
+        }
+      ]
+    },
+    {
+      "id": "media-pack",
+      "name": "音视频理解包（B 站解析 + 分档抽帧宫格 + FFmpeg）",
+      "description": "支持 B 站分享卡片/链接 720P 解析与 QQ 视频分时长抽帧宫格理解",
+      "default_enabled": false,
+      "requires_gpu": false,
+      "estimated_size_mb": 140,
+      "ports": [],
+      "plugins": ["astrbot_plugin_dafeiyu_bili", "astrbot_plugin_vision"],
+      "assets": [
+        {
+          "name": "ffmpeg-essentials",
+          "install_path": "runtime/ffmpeg/bin/ffmpeg.exe",
+          "url": "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
+          "sha256": ""
+        }
+      ]
+    },
+    {
+      "id": "sticker-pack",
+      "name": "表情包扩展（语义检索与本地动态 GIF 模板）",
+      "description": "支持用户自导或接入社区表情库，在聊天中自然选用动图",
+      "default_enabled": false,
+      "requires_gpu": false,
+      "estimated_size_mb": 80,
+      "ports": [],
+      "plugins": ["astrbot_plugin_dafeiyu_stickers"],
+      "assets": [
+        {
+          "name": "dsh-nekowhale-stickers",
+          "install_path": "userdata/stickers/pack",
+          "url": "https://github.com/Loping151/dsh-nekowhale-stickers",
+          "sha256": ""
+        }
+      ]
+    },
+    {
+      "id": "pc-control-pack",
+      "name": "电脑协同与混合式视觉控屏（高权限，默认关闭）",
+      "description": "仅限主人私聊触发：整机只读感知、文件直发、以及 UIA 红框 + WinRT OCR 橙框 + 四重急停的 Windows 混合式视觉控屏",
+      "default_enabled": false,
+      "requires_gpu": false,
+      "high_privilege": true,
+      "estimated_size_mb": 15,
+      "ports": [],
+      "plugins": ["astrbot_plugin_dafeiyu_dsh"],
+      "assets": []
+    }
+  ]
+}

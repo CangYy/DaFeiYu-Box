@@ -1,0 +1,24 @@
+name: 功能建议 (Feature Request)
+description: 提出新功能、新插件适配或 3091 控制台改进建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 希望解决什么问题？
+      description: 描述你遇到的场景或痛点
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的实现方案
+      description: 简述你设想的交互、配置项或插件行为
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 补充参考（可选）
+      description: 如有参考项目、截图或技术方案欢迎附上

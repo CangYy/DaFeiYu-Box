@@ -1,0 +1,7 @@
+name: astrbot_plugin_dafeiyu_stickers
+display_name: 大肥鱼精标动图与定制表情（Nekowhale）
+desc: 接入 Loping151/dsh-nekowhale-stickers：322 张精标大肥鱼/GPT娘动图按情绪检索 + 6 套本地动态 GIF 模板（举牌/想/葱卷/上下联/抱头像），支持角色自然选用与手动指令。
+version: v1.0.0
+author: dafeiyu
+repo: "https://github.com/Loping151/dsh-nekowhale-stickers"
+dependencies: []

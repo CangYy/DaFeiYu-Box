@@ -1,0 +1,30 @@
+{
+  "enabled": {
+    "type": "bool",
+    "description": "启用聊天原文永久归档",
+    "default": true
+  },
+  "db_path": {
+    "type": "string",
+    "description": "SQLite 数据库路径",
+    "default": "",
+    "hint": "不要放在 AstrBot 会自动清理的临时目录；这个库不轮转、不自动删。"
+  },
+  "archive_groups": {
+    "type": "bool",
+    "description": "连群聊也归档",
+    "default": true
+  },
+  "tool_enabled": {
+    "type": "bool",
+    "description": "允许她翻旧对话原话",
+    "default": true,
+    "hint": "只读查询；默认只限主人私聊。关掉后模型看不到 search_chat_archive。"
+  },
+  "owner_umos": {
+    "type": "list",
+    "description": "主人私聊 UMO",
+    "default": [],
+    "hint": "填两个主人号的私聊 UMO，才能跨号翻旧对话；不填则只查当前会话。"
+  }
+}

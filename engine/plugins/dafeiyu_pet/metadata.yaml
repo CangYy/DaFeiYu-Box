@@ -1,0 +1,6 @@
+name: astrbot_plugin_dafeiyu_pet
+display_name: 大肥鱼桌宠桥
+desc: 把桌面上的 dsh-pet 桌宠接到大肥鱼的私聊会话（桌宠里打的字她会回，回话不上 QQ）
+version: 1.0.0
+author: dafeiyu
+repo: https://local

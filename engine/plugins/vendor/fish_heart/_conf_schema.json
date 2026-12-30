@@ -1,0 +1,508 @@
+{
+  "enabled": {
+    "type": "bool",
+    "description": "总开关",
+    "default": true,
+    "hint": "关闭后不心跳、不注入、不主动说话，已有数据保留。"
+  },
+  "perception": {
+    "type": "object",
+    "description": "🫀 情绪感知",
+    "items": {
+      "owner_ids": {
+        "description": "谁能影响她的心（QQ 号）",
+        "type": "list",
+        "default": [],
+        "hint": "留空则自动从「目标会话」末段取；取不到时私聊仍放行、群聊按外人处理。私聊和群聊都按它判定：名单外的人只能让气氛热闹，改变不了依恋/亲密/责怪/期待。群里没配名单时，群友的「烦死了」「滚」不会算到她头上——想让她在群里认人，一定要填。"
+      },
+      "blame_judge": {
+        "description": "LLM 辅助判断模糊责怪",
+        "type": "bool",
+        "default": false,
+        "hint": "开启后，只有句子里出现责怪词、但规则没能确定是在骂她时，才额外调用一次当前 LLM，判断对象是“鱼 / 第三方 / 自嘲 / 不确定”。会多一次调用、延迟和 token；失败或超时会回退规则。成人同意不参与这个判断。"
+      },
+      "praise_soft": {
+        "description": "把含蓄夸奖也算作夸奖",
+        "type": "bool",
+        "default": true,
+        "hint": "开启后，除了“厉害/真棒/优秀/谢谢”这类明确的夸奖，“你真是我的小棉袄”“你真贴心”“懂事”“真乖”“乖”这类听得出来的间接夸奖也算数：加心情、喂饱“想被夸”，但只有明确夸奖的约 55% 份量（事件记作“含蓄夸奖”）。关闭后只认明确夸奖词，“乖”仍按哄算。说别人（“我女儿真贴心”）、否定（“你不乖”）、反问（“你贴心吗”）都不算。"
+      },
+      "praise_fatigue": {
+        "description": "夸多了会听腻",
+        "type": "bool",
+        "default": true,
+        "hint": "同一个人在 30 分钟内夸到第 3 次开始“没那么受用”（事件记作“夸奖（听腻了）”），第 5 次起明确嫌烦（“夸奖（夸过头了）”，喜悦 −1、压力 +2）。她嘴上也会有反应（半开玩笑、拆穿他、把话题拉回具体的事），但不会进责怪档、不扣依恋。按说话人分开算：群里 A 夸到腻不会连坐 B；“抱抱/想你/辛苦了”这类由哄映射出来的夸奖不算。她正惦记着“想被夸”时，第一句照常算。关闭后回到“夸多少都满额”的旧口径。"
+      },
+      "outsider_effect": {
+        "description": "群里别人说话的影响（仅群友模式关闭时）",
+        "type": "string",
+        "default": "social_joy_only",
+        "options": [
+          "social_joy_only",
+          "none"
+        ],
+        "labels": [
+          "只加热闹（社交/喜悦最多 +2 / +1）",
+          "完全忽略"
+        ],
+        "hint": "只在群友模式关闭时对群聊生效；开启群友模式后群里所有人都算「他」，群聊里没有「外人」，这一项只剩私聊陌生人在用。两种都不会碰依恋/亲密/压力/责怪/期待，也不会解除「等他回我」的等待态。热闹也受限制：越接近 100 加得越少，同一批人连着说，后几句份量递减。"
+      },
+      "stranger_hint": {
+        "type": "bool",
+        "default": true,
+        "description": "别人私聊/群里说话时，告诉她『这不是主人、你俩在群里聊过没』",
+        "hint": "关掉就只有情绪照常，不加身份提示"
+      },
+      "history_db": {
+        "type": "string",
+        "default": "",
+        "description": "查『这个人在群里说过话没』用的消息库（只读）"
+      },
+      "casual_flavor": {
+        "type": "dict",
+        "description": "偶尔把『今天在忙什么 / 今天想起你几次』带一句进普通回复（轻痕迹）",
+        "hint": "写成 {\"enable\": true, \"chance\": 0.22, \"cooldown_minutes\": 45}；chance 是每条回复带上的概率，cooldown_minutes 是两次之间的最短间隔。留空就用默认值。",
+        "default": {}
+      }
+    }
+  },
+  "group_mode": {
+    "type": "object",
+    "description": "👥 群友模式",
+    "hint": "开关和强度都在这张卡里。开启后群里所有人都算「他」，鱼主按 perception.owner_ids 单独区分；关着时群聊只认名单里的鱼主。对所有群生效，适合「她主要活在群里」的用法。",
+    "items": {
+      "enabled": {
+        "description": "开启群友模式：群里所有人都能影响她",
+        "type": "bool",
+        "default": false,
+        "hint": "开启后，群聊里任何人的话都按「他」处理，能改九维、能哄能气；对所有群生效，适合「她主要活在群里」的用法。关着时按 perception.owner_ids 认人，名单外的群友只加热闹。注意：开了以后群友随口「烦死了」「滚」也会算责怪（关键词过滤仍在），影响多大由下面的强度决定；此时「情绪感知 → 群里别人说话的影响」对群聊不再生效。"
+      },
+      "owner_scale": {
+        "description": "鱼主的正向强度（默认 1.0）",
+        "type": "float",
+        "default": 1.0,
+        "hint": "0.05–2.0：命中 perception.owner_ids 的发送者按这个系数算正向（夸奖、撒娇、哄），默认 1.0 = 私聊强度，也不再乘群聊渠道权重。owner_ids 为空时认不出鱼主，这条不生效（所有人都按群友算）。"
+      },
+      "member_scale": {
+        "description": "群友的正向强度（默认 0.5）",
+        "type": "float",
+        "default": 0.5,
+        "hint": "0.05–1.0：普通群友的好事（夸奖、撒娇、哄）再乘这个系数，默认 0.5 = 打五折。想更难影响她就调小，想接近私聊就调大。"
+      },
+      "member_negative_scale": {
+        "description": "群友的负向强度（默认 0.35）",
+        "type": "float",
+        "default": 0.35,
+        "hint": "0.05–1.5：群里的其他成员被凶 / 被敷衍时用这个系数（默认 0.35）。群友模式是「养在群里」的，单个群友的硬话从 40 心结只到 54（仍是委屈），再一句就可能进生气；想让她更怕就调大。"
+      },
+      "owner_negative_scale": {
+        "description": "鱼主的负向强度（默认 0.5）",
+        "type": "float",
+        "default": 0.5,
+        "hint": "0.05–1.5：命中 owner_ids 的鱼主被凶时的系数（默认 0.5，是私聊的一半）。单个硬话从 40 → 60（生气），但不会直接回避，连续三次才会。想恢复「当众被凶更重」就调大。"
+      },
+      "dm_ratio": {
+        "type": "float",
+        "description": "主动消息改发他私聊的比例（默认 0）",
+        "default": 0.0,
+        "hint": "0–1，只在群友模式生效。0 = 主动消息只发群；0.3 = 三成主动消息改发他私聊；1 = 全部发私聊。私聊目标按顺序找：下面的 dm_umo → 他最近一次私聊用的会话 → 群平台 + owner_ids 里唯一的那个 QQ；找不到（没配 owner_ids、或配了多个人分不清）就回落到群里，绝不发给群友。私聊发不出去时也会自动改发群里，不会白丢一轮。"
+      },
+      "dm_umo": {
+        "type": "string",
+        "description": "私聊他的会话（可选）",
+        "default": "",
+        "hint": "留空就自动找：优先他最近一次私聊用的会话，其次用群平台 + owner_ids 里唯一的那个 QQ 拼。填了必须是一对一私聊的 UMO（platform:FriendMessage:QQ），填成群会话会被忽略。只在 dm_ratio > 0 时用到。"
+      }
+    }
+  },
+  "proactive": {
+    "type": "object",
+    "description": "💬 主动说话",
+    "items": {
+      "enabled": {
+        "type": "bool",
+        "description": "允许她主动开口",
+        "default": true
+      },
+      "target_umo": {
+        "type": "string",
+        "description": "发往哪个会话（UMO）",
+        "default": "",
+        "hint": "留空 = 自动记住最近跟她说话的会话。必须是 platform:MessageType:session_id 三段（例如 aiocqhttp:FriendMessage:123456 或 aiocqhttp:GroupMessage:123456），在目标会话里发 /心 umo 可复制完整值；只填 QQ 号/群号会跳过发送并写日志。"
+      },
+      "target_umos": {
+        "type": "list",
+        "description": "发往哪几个会话（多个号轮流）",
+        "default": [],
+        "hint": "填两个以上私聊 UMO 就按「他最近在哪个号上说话就发哪个」；上一次发出去后超过「换号小时数」还没回音，下一次自动换另一个号发。留空则用上面的单个目标会话。群会话不收。"
+      },
+      "rotate_hours": {
+        "type": "float",
+        "description": "多久没回音就换号（小时）",
+        "default": 2.0,
+        "hint": "只在「发往哪几个会话」填了多个时才生效。0 = 不换号，永远发最近联系的那个。"
+      },
+      "cooldown_hours": {
+        "type": "float",
+        "description": "最小间隔（小时）",
+        "default": 6.0,
+        "hint": "两次主动说话之间至少隔这么久。"
+      },
+      "daily_limit": {
+        "type": "int",
+        "description": "每天最多几次",
+        "default": 4
+      },
+      "min_idle_minutes": {
+        "type": "int",
+        "description": "你刚说完话多久内不打扰（分钟）",
+        "default": 10,
+        "hint": "只按私聊算，群里别人聊天不会推迟她找你。"
+      },
+      "daily_guarantee": {
+        "type": "bool",
+        "description": "睡前兜底：每天至少主动说一次",
+        "default": false,
+        "hint": "开启后，当天还没主动说过话时，在她睡前 30 分钟起跳过随机概率，必定尝试一次。睡着、回避档、目标会话没配好、刚聊过 10 分钟内仍会挡住——条件解除且还在睡前窗口内才补发；群里一直有人说话时，因“刚聊过不打扰”仍会挡住，保底可能发不出。没有开启作息（sleep.enabled=false）时，当天第一次心跳就补。一天只保证一条，成功后恢复原来的随机节奏。"
+      },
+      "catch_up_on_start": {
+        "type": "bool",
+        "description": "启动时补发错过的消息",
+        "default": true,
+        "hint": "同样受冷却、日限、作息和「回避」状态约束。"
+      },
+      "segment_reply": {
+        "type": "bool",
+        "description": "较长主动消息按模型自己的换行分段",
+        "default": true,
+        "hint": "关闭后主动消息永远整条发送。"
+      },
+      "segment_threshold": {
+        "type": "int",
+        "description": "超过多少字才允许主动消息分段",
+        "default": 50,
+        "hint": "不超过该字数整条发送；超过后也只按模型自己写的换行分，不按句号等标点机械拆。"
+      },
+      "topic_variety": {
+        "type": "bool",
+        "description": "主动开口换着话题说",
+        "default": true,
+        "invisible": true,
+        "hint": "开启后每次主动开口先挑一条话题线（问他今天 / 关心他 / 撒个娇 / 说件小事 / 说你们俩 / 说想你），最近两条用过的先避开、「想你」单独限频。黏人/想他时最容易句句都落在「想你」上，一天说几次就会出戏；关掉后回到 0.4.0 的旧口径，不再换话题。"
+      },
+      "miss_daily_max": {
+        "type": "int",
+        "description": "「想你」一天最多几次",
+        "default": 1,
+        "invisible": true,
+        "hint": "只在「主动开口换着话题说」开启时生效：她主动说「想你」一天最多这么多次（默认 1 次），两次之间至少还要隔 8 小时。说满后这天再开口会换别的说法；发消息前自检也会拦下这一天里第二句「想你」。填 0 等于当天不再单独说想你。"
+      },
+      "anti_spam": {
+        "type": "bool",
+        "description": "启用主动消息防刷屏保护",
+        "default": true,
+        "hint": "关闭后跳过 pause_until 暂停到次日、连续忽略冷却翻倍，以及「想你」每日次数与 8 小时间隔限制。"
+      }
+    }
+  },
+  "sleep": {
+    "type": "object",
+    "description": "🌙 作息",
+    "hint": "她每天按固定时间睡觉；睡着时你发消息，她会被吵醒并按九维当时的状态回你（困就短、压力高就冲、依恋高就嘴上嫌烦但还是回）。睡着时她不会主动说话。",
+    "items": {
+      "enabled": {
+        "type": "bool",
+        "description": "启用作息",
+        "default": true
+      },
+      "bedtime": {
+        "type": "string",
+        "description": "入睡时间",
+        "default": "23:30",
+        "hint": "HH:MM，按本地时间。可跨零点（比如 01:00）。"
+      },
+      "wake": {
+        "type": "string",
+        "description": "起床时间",
+        "default": "07:30",
+        "hint": "HH:MM，按本地时间。"
+      },
+      "random_window": {
+        "type": "string",
+        "description": "每晚随机入睡的时间范围",
+        "default": "23:00-01:00",
+        "hint": "例如 23:00-01:00。每天用日期做种子只抽一次，重启不会改口；留空则继续使用 bedtime 和熬夜概率。"
+      },
+      "stay_up_chance": {
+        "type": "float",
+        "description": "每天熬夜的概率",
+        "default": 0.2,
+        "hint": "0–1。每天第一次用到作息时掷一次；中了就把入睡时间往后推 stay_up_hours 小时。"
+      },
+      "stay_up_hours": {
+        "type": "float",
+        "description": "熬夜推迟几小时",
+        "default": 2.0,
+        "hint": "熬夜那天的入睡时间 = bedtime + 这个值。"
+      }
+    }
+  },
+  "shut": {
+    "type": "object",
+    "description": "🤐 回避档（已读不回）",
+    "hint": "只在她进入「回避」档（责怪 ≥ 80）时生效。回不回按阶梯走：前 5 条必不回 → 第 6 条 50% → 第 7 条起必回。这 7 条会全记住，等她开口时先归纳再回。",
+    "items": {
+      "enabled": {
+        "type": "bool",
+        "description": "允许她已读不回",
+        "default": true,
+        "hint": "关掉后她进回避档也照常回话，只是语气冷（少说、不讨好、不追问）。阶梯是写死的，想改请改代码里的 SHUT_REPLY_LADDER。"
+      }
+    }
+  },
+  "channel": {
+    "type": "object",
+    "description": "⚖️ 渠道权重（私聊 vs 群聊）",
+    "items": {
+      "group_base_weight": {
+        "type": "float",
+        "description": "群里说话的基础权重",
+        "default": 0.35,
+        "hint": "私聊固定 1.0。实际值还随「距上次私聊时长」衰减：<6h ×1.0、<24h ×0.7、<72h ×0.45、≥72h ×0.25。"
+      },
+      "negative_multiplier": {
+        "type": "float",
+        "description": "负向事件在群里的倍率",
+        "default": 1.2,
+        "hint": "非群友模式的群聊里，被凶 / 被敷衍的倍率（默认 1.2，当众被凶比私聊重）。群友模式不走这一项：普通群友用 group_mode.member_negative_scale（默认 0.35），鱼主用 group_mode.owner_negative_scale（默认 0.5）。"
+      }
+    }
+  },
+  "thought": {
+    "type": "object",
+    "description": "💭 念头",
+    "items": {
+      "enabled": {
+        "type": "bool",
+        "description": "生成并跟踪念头",
+        "default": true,
+        "hint": "关掉后不再生成新念头，已有的照常过期；心境与主动说话不受影响。"
+      },
+      "spawn_chance": {
+        "type": "float",
+        "description": "每次心跳生成念头的概率",
+        "default": 0.25,
+        "hint": "心跳默认 45 分钟一次。0.25 大约每 4 次心跳冒一个念头；调到 1.0 就是每次心跳都试；调到 0 等于暂停生成。"
+      },
+      "min_weight": {
+        "type": "float",
+        "description": "念头入池门槛",
+        "default": 0.2,
+        "hint": "触发强度低于它的念头不生成。强度只有 0.8 / 0.9 / 1.0 / 1.1 / 1.2 五档，所以 0.2（默认）等于不过滤；0.85 会滤掉「问你」；1.05 只剩「抱抱」「想他」；1.3 以上等于关掉念头。"
+      },
+      "proactive_push": {
+        "type": "float",
+        "description": "有念头时开口的概率加成",
+        "default": 0.15,
+        "hint": "加到开口概率上的增量（加法），会和「沉默加成」叠加，最终上限 85%。念头有方向：想说话类的全额加、等你回话减半、想做事不加、想安静反向扣。"
+      },
+      "settle_cooldown_minutes": {
+        "type": "float",
+        "description": "两条念头完成的冷却（分钟）",
+        "default": 10,
+        "hint": "一次只完成一条，完成后再等这么久才会完成下一条（默认 10 分钟）。填 0 等于取消冷却、每句话都能喂饱一条。"
+      }
+    }
+  },
+  "tick": {
+    "type": "object",
+    "description": "💓 心跳",
+    "items": {
+      "base_interval_minutes": {
+        "type": "int",
+        "description": "常规心跳间隔（分钟）",
+        "default": 45
+      },
+      "min_interval_minutes": {
+        "type": "int",
+        "description": "最短心跳间隔（分钟）",
+        "default": 15,
+        "hint": "压力 / 责怪越高心跳越快，下限由此决定。"
+      }
+    }
+  },
+  "inject": {
+    "type": "object",
+    "description": "🧠 心境注入",
+    "items": {
+      "enabled": {
+        "type": "bool",
+        "description": "把心境写进本轮请求",
+        "default": true,
+        "hint": "固定最后执行，只追加到本轮用户消息末尾，不覆盖记忆插件与 TTS 的内容，也不会打断前缀缓存。"
+      },
+      "min_gap_minutes": {
+        "type": "int",
+        "description": "两次注入的最小间隔（分钟）",
+        "default": 20,
+        "hint": "只压制「同一档位内」的数值漂移。跨档（平静→委屈→害怕→回避）一定立刻注入，不受这条限制——否则她会不知道自己已经在生气。他直接问「你是不是委屈了/怎么了/生气」时也会强制注入一次。"
+      }
+    }
+  },
+  "desire": {
+    "type": "object",
+    "description": "🔥 隐藏的欲",
+    "hint": "面板只保留启用开关和成人向总开关；阈值、持续时间、同意有效期等高级项已隐藏，可在配置 JSON 里修改。",
+    "items": {
+      "enabled": {
+        "type": "bool",
+        "description": "启用隐藏的欲",
+        "default": true,
+        "hint": "只在依恋、亲密都满格并持续一段时间后才解锁；面板和 /心 status 不显示数值。高级阈值/时长在配置 JSON 里改。"
+      },
+      "bond_threshold": {
+        "type": "float",
+        "description": "解锁所需的依恋/亲密",
+        "default": 80.0,
+        "hint": "两条都达到这个值才算关系满格。默认 80，和面板满格线一致。",
+        "invisible": true
+      },
+      "unlock_hold_hours": {
+        "type": "float",
+        "description": "满格持续多久才解锁（小时）",
+        "default": 24.0,
+        "hint": "避免刚碰到门槛就闪一下。",
+        "invisible": true
+      },
+      "lock_below": {
+        "type": "float",
+        "description": "掉到多少锁回（低于）",
+        "default": 70.0,
+        "hint": "解锁后任意一条掉到这个值以下，欲快速回落并锁回隐藏层。",
+        "invisible": true
+      },
+      "adult_enabled": {
+        "type": "bool",
+        "description": "允许成人向身体层",
+        "default": false,
+        "hint": "总开关，默认关闭。打开后，私聊鱼主可以在当前场景直接明确同意；/adult on 只是把它预授权为 24 小时（可配置），不是必需。群聊、陌生人、生气、回避、睡着时永远不会走身体层。"
+      },
+      "adult_consent_hours": {
+        "type": "float",
+        "description": "成人向同意有效期（小时）",
+        "default": 24.0,
+        "hint": "填 0 = 长期有效，直到 /adult off。默认 24 小时；到期后可以重新 /adult on，也可以在当前场景直接明确同意，不是只能靠命令。",
+        "invisible": true
+      },
+      "adult_mode_doc": {
+        "type": "string",
+        "description": "成人模式写法文件",
+        "default": "",
+        "hint": "留空用插件自带的 adult_mode_spec.md（蒸馏版，约 160 字）；也可以填绝对路径，或相对插件目录的路径。欲到 60 后，对话里的明确同意或发 /adult on，打开的那一轮会把这段写法约束注入一次：只挂在本轮用户消息末尾（mark_as_temp），不改 system prompt、不回存历史，人设和当前场景不受影响。",
+        "invisible": true
+      },
+      "scene_consent_minutes": {
+        "type": "float",
+        "description": "自然语言场景同意有效期（分钟）",
+        "default": 60.0,
+        "hint": "对话里明确说“可以/想继续”等，只对当前场景有效，默认 60 分钟。",
+        "invisible": true
+      },
+      "consent_window_minutes": {
+        "type": "float",
+        "description": "弱肯定回答的窗口（分钟）",
+        "default": 10.0,
+        "hint": "只有她刚问过“想继续吗/可以继续吗”后的这个窗口内，“嗯/好/行/可以”才算同意。",
+        "invisible": true
+      },
+      "inject_interval_minutes": {
+        "type": "float",
+        "description": "欲主动提示的刷新上限（分钟）",
+        "default": 30.0,
+        "hint": "状态没变时最多隔这么久刷新一次；欲档位（30/60）、成人层是否允许、是否暂停一变就立即注入，不受这个上限限制。主动消息每次注入。填 0 = 每轮都注入。",
+        "invisible": true
+      },
+      "peak_hold_hours": {
+        "type": "float",
+        "description": "欲到 100 后的收益减半时长（小时）",
+        "default": 6.0,
+        "hint": "欲刚到 100 时开始计时；在这段时间内，正向涨欲收益减半。填 0 = 关闭这个饱和期。",
+        "invisible": true
+      },
+      "sage_enabled": {
+        "type": "bool",
+        "description": "亲密完成后进入贤者期",
+        "default": true,
+        "hint": "打开后，成人场景持续够久、又出现事后收束词（结束了/我到了/完事了…）时，欲会大幅回落到成人层门槛以下，并进入一段不应期；关掉完全回到旧行为。",
+        "invisible": true
+      },
+      "sage_drop_ratio": {
+        "type": "float",
+        "description": "贤者期掉欲比例",
+        "default": 0.6,
+        "hint": "完成时按这个比例掉欲（0.6 = 保留 40%）。默认会把 100 打到 40、60 打到 24，都会低于成人层门槛 60。",
+        "invisible": true
+      },
+      "sage_floor": {
+        "type": "float",
+        "description": "贤者期掉完的下限",
+        "default": 20.0,
+        "hint": "掉完不低于这个值，避免掉到 0 之后要很久才回到 60。",
+        "invisible": true
+      },
+      "sage_hours": {
+        "type": "float",
+        "description": "贤者期（不应期）时长（小时）",
+        "default": 2.0,
+        "hint": "这段时间内不主动往身体层走，正向涨欲按 sage_gain_scale 计。填 0 = 只掉欲、不设不应期。",
+        "invisible": true
+      },
+      "sage_gain_scale": {
+        "type": "float",
+        "description": "贤者期内正向涨欲系数",
+        "default": 0.0,
+        "hint": "0 = 完全撩不动；想要温和一点可改 0.25。只压正向，责骂照常扣。",
+        "invisible": true
+      },
+      "sage_min_scene_minutes": {
+        "type": "float",
+        "description": "算「完成」前场景最少持续多久（分钟）",
+        "default": 15.0,
+        "hint": "挡住刚进场景就说「结束了」的误判。",
+        "invisible": true
+      },
+      "sage_finish_words": {
+        "type": "list",
+        "description": "追加的「完成」识别词",
+        "default": [],
+        "hint": "内置词已经覆盖常见说法；这里只用来补你自己的说法。",
+        "invisible": true
+      },
+      "sage_soft_exit_counts": {
+        "type": "bool",
+        "description": "亲密场景里的「晚安」也算完成",
+        "default": false,
+        "hint": "打开后，如果本场景出现过明确成人邀请（想要你/想亲你等）、且场景持续够久，「晚安 / 睡觉吧 / 抱一会儿就好」也按完成处理，进贤者期。纯抱抱、纯聊天的晚安仍然只收尾。默认关，避免升级后行为突变。",
+        "invisible": true
+      }
+    }
+  },
+  "debug": {
+    "type": "bool",
+    "description": "调试日志",
+    "default": false,
+    "hint": "打开后每次心跳 / 注入 / 主动说话都写一条日志。"
+  },
+  "diagnostics": {
+    "type": "object",
+    "description": "🧾 影响日志",
+    "items": {
+      "log_affect": {
+        "type": "bool",
+        "description": "记录每条对话对心境的影响",
+        "default": false,
+        "hint": "打开后，每收到一条消息都会写一条 [鱼的心][影响] 日志：原文、私聊/群聊、发言人、识别到的事件、实际增量、变化前后的九维/责怪/期待/档位/心情；没有触发事件的也会记。含聊天原文，注意隐私，默认关闭。"
+      }
+    }
+  }
+}

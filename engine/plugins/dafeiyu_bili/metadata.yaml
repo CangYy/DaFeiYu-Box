@@ -1,0 +1,6 @@
+name: astrbot_plugin_dafeiyu_bili
+display_name: 看B站视频
+desc: 发 B 站链接或者直接分享卡片她都会看：标题、UP 主、简介、说了什么、画面截图（多长都听得完，长视频也截图，720P 画面）
+version: 1.5.1
+author: dafeiyu
+repo: ""

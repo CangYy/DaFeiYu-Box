@@ -1,0 +1,9 @@
+# 可选说话风格与称呼覆写模板（纯用户私有，保存在 userdata/prompts/style_overrides.yaml）
+# 留空即可完全遵循 persona.md 与默认协议。
+
+character_name: ""
+owner_address: ""
+short_bio: ""
+reply_style_extra: ""
+voice_style_extra: ""
+forbidden_phrases: []

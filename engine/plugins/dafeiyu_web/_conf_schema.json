@@ -1,0 +1,87 @@
+{
+  "enable": {
+    "description": "看网页",
+    "type": "bool",
+    "hint": "打开后，你们发来的链接她会用无头浏览器打开、截图、读正文",
+    "default": true
+  },
+  "group_need_at": {
+    "description": "群里要 @ 她才看链接",
+    "type": "bool",
+    "hint": "关掉的话群里每条带链接的消息都会被打开，会多花一点图片钱",
+    "default": true
+  },
+  "browser_path": {
+    "description": "浏览器 exe（Edge 或 Chrome）",
+    "type": "string",
+    "hint": "留空就自己找 Edge/Chrome 的默认安装位置",
+    "default": ""
+  },
+  "window_width": {
+    "description": "截图宽度（像素）",
+    "type": "int",
+    "default": 1000
+  },
+  "window_height": {
+    "description": "截图高度（像素）",
+    "type": "int",
+    "hint": "只截第一屏；太高会多花图片 token",
+    "default": 1400
+  },
+  "max_links": {
+    "description": "一条消息最多打开几个链接",
+    "type": "int",
+    "default": 2
+  },
+  "max_text_chars": {
+    "description": "正文最多塞多少字",
+    "type": "int",
+    "hint": "太大容易把她这轮上下文挤满",
+    "default": 1200
+  },
+  "render_budget_ms": {
+    "description": "等页面加载多久再截图（毫秒）",
+    "type": "int",
+    "hint": "慢的站点可以调到 15000",
+    "default": 9000
+  },
+  "render_timeout": {
+    "description": "渲染超时（秒）",
+    "type": "int",
+    "default": 60
+  },
+  "fetch_timeout": {
+    "description": "抓 HTML 超时（秒）",
+    "type": "int",
+    "default": 15
+  },
+  "cache_seconds": {
+    "description": "同一个链接多久内不重复打开",
+    "type": "int",
+    "default": 600
+  },
+  "keep_screenshot": {
+    "description": "把截图留在聊天记录里",
+    "type": "bool",
+    "hint": "默认不留，省图片钱；打开后之后还能追问页面细节",
+    "default": false
+  },
+  "provider_id": {
+    "description": "看图用的模型（可选）",
+    "type": "string",
+    "hint": "留空就用后台的默认图片理解模型，只在纯图片页面需要转述时用",
+    "default": ""
+  },
+  "allowed_senders": {
+    "description": "只对这些 QQ 号生效",
+    "type": "list",
+    "hint": "留空表示所有人",
+    "default": []
+  },
+  "keenable_api_key": {
+    "description": "Keenable API Key（可选）",
+    "type": "string",
+    "hint": "留空自动走免费免 Key 公共池（1000 次/小时）；填入 app.keenable.ai 免费注册的 Key 即可享每月 10 万次独立额度",
+    "default": ""
+  }
+}

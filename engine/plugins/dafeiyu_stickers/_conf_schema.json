@@ -1,0 +1,43 @@
+{
+  "enable": {
+    "description": "启用大肥鱼精标动图与定制表情",
+    "type": "bool",
+    "default": true
+  },
+  "packs": {
+    "description": "启用的表情套组（逗号分隔）",
+    "type": "string",
+    "hint": "可选：大肥鱼、大肥鱼和GPT娘（留空默认两套全开）",
+    "default": "大肥鱼,大肥鱼和GPT娘"
+  },
+  "node_exe": {
+    "description": "Node.js 可执行文件路径",
+    "type": "string",
+    "default": "node"
+  },
+  "cli_js": {
+    "description": "dsh-nekowhale-stickers cli.js 路径",
+    "type": "string",
+    "default": ""
+  },
+  "data_dir": {
+    "description": "贴纸懒下载与模板渲染缓存目录",
+    "type": "string",
+    "default": ""
+  },
+  "send_as_qq_sticker": {
+    "description": "以 QQ 动画表情形式发送（sub_type=1）",
+    "type": "bool",
+    "default": true
+  },
+  "dedupe_recent": {
+    "description": "近期去重窗口（张数）",
+    "type": "int",
+    "default": 12
+  },
+  "timeout_seconds": {
+    "description": "单次检索/渲染超时（秒）",
+    "type": "int",
+    "default": 35
+  }
+}

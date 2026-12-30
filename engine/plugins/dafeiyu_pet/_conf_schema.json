@@ -1,0 +1,121 @@
+{
+  "port": {
+    "type": "int",
+    "description": "本机口子端口（桌宠宿主来敲）",
+    "default": 8780
+  },
+  "user_id": {
+    "type": "string",
+    "description": "用哪个私聊会话（QQ 号）",
+    "default": ""
+  },
+  "platform_id": {
+    "type": "string",
+    "description": "平台适配器 id",
+    "default": "dfy_qq"
+  },
+  "timeout": {
+    "type": "int",
+    "description": "一次回复最多等多少秒",
+    "default": 90
+  },
+  "brief": {
+    "type": "bool",
+    "description": "附带一句「简短回一两句」的要求",
+    "default": true
+  },
+  "mirror_to_qq": {
+    "type": "bool",
+    "description": "她的回复同时发到 QQ（桌面和 QQ 各一份）",
+    "default": true
+  },
+  "whisper_enable": {
+    "type": "bool",
+    "description": "她会自己在桌面上碎碎念（每隔一阵冒一句）",
+    "default": true
+  },
+  "whisper_min_minutes": {
+    "type": "float",
+    "description": "碎碎念最短间隔（分钟）",
+    "default": 15
+  },
+  "whisper_max_minutes": {
+    "type": "float",
+    "description": "碎碎念最长间隔（分钟）",
+    "default": 40
+  },
+  "whisper_quiet_hours": {
+    "type": "string",
+    "description": "这段时间不碎碎念（如 1-7），留空则不限制",
+    "default": "1-7"
+  },
+  "host_url": {
+    "type": "string",
+    "description": "桌宠宿主地址（推气泡用）",
+    "default": "http://127.0.0.1:3093/dsh-pet-7340"
+  },
+  "sleep_hours": {
+    "type": "string",
+    "default": "23-8",
+    "description": "夜里处于睡眠状态的时间段，如 23-8（23 点到次日 8 点）"
+  },
+  "sleep_random_window": {
+    "type": "string",
+    "default": "23:00-01:00",
+    "description": "每晚随机抽取入睡时刻的范围",
+    "hint": "写成 23:00-01:00。每晚只抽一次，重启后同一天不会换时间；留空则按 sleep_hours 的起点直接睡。"
+  },
+  "sleep_idle_minutes": {
+    "type": "int",
+    "default": 5,
+    "description": "睡着后被叫醒，多少分钟没再说话就接着睡"
+  },
+  "sleep_tell_qq": {
+    "type": "bool",
+    "default": true,
+    "description": "睡前在 QQ 里跟他说一句要去睡了"
+  },
+  "revsearch_enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "桌宠收到图、且他在问「这是谁 / 出自哪 / 第几集」时，拿图去查一次出处",
+    "hint": "trace.moe 免费档 100 次/天；闲聊图不查，只在有提问时查"
+  },
+  "revsearch_intent": {
+    "type": "string",
+    "default": "",
+    "description": "自定义「问出处」的触发正则，留空用内置那套"
+  },
+  "saucenao_api_key": {
+    "type": "string",
+    "default": "",
+    "description": "SauceNAO 的免费 key（查原图/画师要用；被 Cloudflare 挡，必须配合下面的代理）"
+  },
+  "revsearch_proxy": {
+    "type": "string",
+    "default": "",
+    "description": "查 SauceNAO 用的代理，如 http://127.0.0.1:7892；留空直连（trace.moe 直连没问题）"
+  },
+  "revsearch_min_similarity": {
+    "type": "float",
+    "default": 0.75,
+    "description": "相似度到多少才当成「比较确定」（低于一半的直接不给她）"
+  },
+  "revsearch_max_side": {
+    "type": "int",
+    "default": 1000,
+    "description": "上传前把图缩到长边多少像素"
+  },
+  "revsearch_always": {
+    "type": "bool",
+    "default": true,
+    "description": "带图就查（不管有没有问出处）",
+    "hint": "开：只要发了图就去 trace.moe 查一次；关：只有问到「这是谁 / 哪部 / 第几集」才查"
+  },
+  "revsearch_daily_limit": {
+    "type": "int",
+    "default": 60,
+    "description": "每天最多查几次（0 = 不限）",
+    "hint": "trace.moe 免费档 100 次/天，和 QQ 侧共用；这里留 60 给桌宠，剩下的给 QQ"
+  }
+}

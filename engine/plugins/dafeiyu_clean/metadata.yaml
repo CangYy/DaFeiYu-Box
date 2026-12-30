@@ -1,0 +1,8 @@
+name: astrbot_plugin_dafeiyu_clean
+display_name: 大肥鱼回复防串台
+desc: 2-Call直连旗舰架构（记忆路由+qwen4-max亲决语音/静默与原生看图）、动态工具门控、连发合并、Breeze 标签语音和内部标签清理。
+help: 装上就行，不用设置
+version: v0.7.0
+author: zexuan604
+support_platforms:
+  - aiocqhttp

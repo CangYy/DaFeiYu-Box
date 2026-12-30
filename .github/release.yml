@@ -1,0 +1,27 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+      - duplicate
+      - wontfix
+    authors:
+      - dependabot[bot]
+  categories:
+    - title: "✨ 新特性 (Features)"
+      labels:
+        - enhancement
+        - feature
+    - title: "🐛 问题修复 (Bug Fixes)"
+      labels:
+        - bug
+        - fix
+    - title: "🛡️ 安全与隐私门禁 (Security & Privacy)"
+      labels:
+        - security
+    - title: "📚 文档与封装 (Docs & Packaging)"
+      labels:
+        - documentation
+        - packaging
+    - title: "🔧 其他改动 (Other Changes)"
+      labels:
+        - "*"

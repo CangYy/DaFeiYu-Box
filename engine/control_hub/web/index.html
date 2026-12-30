@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DaFeiYu-Box · 统一控制与调试中心</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.1.4" />
+</head>
+<body>
+  <div class="editorial-app">
+    <!-- 双层瑞士极简报头 -->
+    <header class="masthead-wrap">
+      <!-- 第一层：等宽遥测细栏 -->
+      <div class="telemetry-strip">
+        <div class="strip-inner">
+          <div class="strip-group">
+            <span class="strip-item strong">
+              <span class="sq-dot" id="sse-dot"></span>
+              <span id="sse-txt">CONNECTING</span>
+            </span>
+            <span class="strip-sep hide-md">/</span>
+            <span class="strip-item hide-md" id="strip-model">MODEL · —</span>
+            <span class="strip-sep hide-md">/</span>
+            <span class="strip-item hide-md" id="strip-ports">PORTS · —</span>
+          </div>
+          <div class="strip-group">
+            <button class="strip-btn" id="pill-balance" title="跳转账单与余额">
+              <span class="k-label">BAL</span>
+              <span id="pill-balance-txt">—</span>
+            </button>
+            <span class="strip-sep">/</span>
+            <button class="strip-btn" id="pill-gpu" title="跳转算力与显存监控">
+              <span class="k-label">GPU</span>
+              <span id="pill-gpu-txt">—</span>
+            </button>
+            <span class="strip-sep hide-sm">/</span>
+            <button class="strip-btn hide-sm" id="strip-unload-vram" title="安全释放 Breeze 显存（保护 CPU 检索模型）">卸显存</button>
+            <span class="strip-sep hide-sm">/</span>
+            <button class="strip-btn hide-sm accent-btn" id="strip-gdrive-backup" title="一键备份数据库、人设与状态到 Google Drive（自动排除密钥）">云盘备份</button>
+            <span class="strip-sep">/</span>
+            <button class="strip-btn" id="btn-theme-toggle" title="切换棉纸浅色 / 墨夜深色主题">PAPER</button>
+            <span class="strip-sep">/</span>
+            <button class="strip-btn" id="btn-cmd-open" title="全局命令面板 (Ctrl+K)">
+              <span>命令</span><kbd>Ctrl+K</kbd>
+            </button>
+            <button class="strip-btn" id="btn-global-refresh" title="刷新当前视图 (R)">
+              <span>刷新</span><kbd>R</kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二层：主报头与 7 栏编号导航 -->
+      <div class="masthead-bar">
+        <div class="masthead-inner">
+          <button class="brand-lockup" id="brand-home" type="button" title="返回刊首总览 (1)">
+            <div class="brand-stamp">DFY</div>
+            <div class="brand-titles">
+              <span class="brand-main" id="brand-title">DaFeiYu-Box</span>
+              <span class="brand-kicker" id="brand-sub">UNIFIED CONTROL &amp; DEBUG HUB · ISSUE 04</span>
+            </div>
+          </button>
+
+          <nav class="index-nav" id="nav-list" aria-label="主导航">
+            <button class="index-tab active" data-view="overview" type="button"><span class="tab-no">01</span><span class="tab-name">刊首总览</span></button>
+            <button class="index-tab" data-view="models" type="button"><span class="tab-no">02</span><span class="tab-name">模型与密钥</span></button>
+            <button class="index-tab" data-view="heart" type="button"><span class="tab-no">03</span><span class="tab-name">情绪与成长</span></button>
+            <button class="index-tab" data-view="memory" type="button"><span class="tab-no">04</span><span class="tab-name">记忆与资料</span></button>
+            <button class="index-tab" data-view="studio" type="button"><span class="tab-no">05</span><span class="tab-name">全生态配置</span></button>
+            <button class="index-tab" data-view="lab" type="button"><span class="tab-no">06</span><span class="tab-name">实验室与轨迹</span></button>
+            <button class="index-tab" data-view="ops" type="button"><span class="tab-no">07</span><span class="tab-name">算力与运维</span></button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主画布 -->
+    <main class="sheet-main" id="main-scroll">
+      <div class="sheet-container">
+        <div class="section-folio">
+          <div class="folio-left">
+            <span class="folio-no" id="folio-no">01</span>
+            <h1 class="folio-title" id="page-title">刊首总览</h1>
+          </div>
+          <p class="folio-sub" id="page-sub">全生态实时状态、端口健康矩阵、近轮轨迹快览与快捷控制</p>
+        </div>
+
+        <div id="view-root">
+          <div class="loading-sheet">正在连接本机统一控制与调试中心…</div>
+        </div>
+
+        <footer class="colophon">
+          <span id="colophon-left">DAFEIYU-BOX UNIFIED CONTROL &amp; DEBUG HUB · LOCALHOST ONLY (127.0.0.1)</span>
+          <span>快捷键：1–7 切换栏目 · Ctrl+K 命令面板 · R 刷新 · Esc 关闭抽屉</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- 右侧滑出详情抽屉（对话推理瀑布图 / 记忆在线编辑 / 视频宫格画廊 / Diff 预览） -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="inspector-drawer hidden" id="inspector-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <div class="drawer-head-text">
+        <div class="kicker" id="drawer-kicker">INSPECTOR</div>
+        <h2 class="drawer-title" id="drawer-title">详情</h2>
+      </div>
+      <button class="btn sm" id="drawer-close" type="button">关闭 [ESC]</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Ctrl+K 全局命令面板 -->
+  <div class="cmd-mask hidden" id="cmd-mask" role="dialog" aria-modal="true" aria-label="全局命令面板">
+    <div class="cmd-box">
+      <div class="cmd-head">
+        <span class="kicker">COMMAND PALETTE</span>
+        <input class="cmd-input" id="cmd-input" type="text" placeholder="搜索栏目或操作：模型、密钥、鱼心、记忆、云盘、体检、沙盒…" autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div class="cmd-list" id="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- 开箱引导向导弹窗 -->
+  <div id="wizard-modal" class="cmd-mask hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-head">
+        <div>
+          <div class="kicker">SETUP WIZARD</div>
+          <h2 style="margin:2px 0 0">DaFeiYu-Box 开箱引导向导</h2>
+        </div>
+        <button class="btn sm" id="close-wizard-btn" type="button">稍后再说</button>
+      </div>
+      <div class="form-stack">
+        <div class="grid-2">
+          <label class="field-lbl">机器人 QQ 号<input id="wiz-bot-qq" class="input" placeholder="如 100000001（留空可先跑沙盒）" /></label>
+          <label class="field-lbl">主人 QQ 号（多个用逗号分隔）<input id="wiz-owner-qqs" class="input" placeholder="如 200000001,200000002" /></label>
+        </div>
+        <div class="grid-2">
+          <label class="field-lbl">QQ 协议模式
+            <select id="wiz-proto" class="input">
+              <option value="managed_snowluma">内置 SnowLuma 托管（新手推荐）</option>
+              <option value="external_onebot">外部 OneBot v11（已有 NapCat / LLOneBot）</option>
+            </select>
+          </label>
+          <label class="field-lbl">模型预设档位
+            <select id="wiz-preset" class="input">
+              <option value="single_key_minimal">单 Key 极简档（填 1 个 Key 即跑）</option>
+              <option value="multi_slot_flagship">多模型旗舰路由档</option>
+              <option value="budget_saver">省钱轻量档</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field-lbl">模型服务商模板
+            <select id="wiz-provider" class="input">
+              <option value="dashscope">阿里云百炼 DashScope</option>
+              <option value="deepseek">DeepSeek 官方</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="siliconflow">硅基流动 SiliconFlow</option>
+              <option value="custom">自定义 OpenAI 兼容</option>
+            </select>
+          </label>
+          <label class="field-lbl">主 API Key（仅写本机 secrets.env，绝不回显）<input id="wiz-api-key" type="password" class="input" placeholder="sk-...（可留空先干跑）" /></label>
+        </div>
+        <label class="field-lbl">角色显示名（仅存本机 userdata）<input id="wiz-char-name" class="input" placeholder="留空使用中性占位符" /></label>
+        <label class="field-lbl">角色人设正文（userdata/prompts/persona.md）
+          <textarea id="wiz-persona" class="textarea" rows="5" placeholder="写下你自己的角色设定与说话习惯…"></textarea>
+        </label>
+        <div class="row-gap wrap">
+          <label class="check-inline"><input type="checkbox" id="wiz-local-ret" /> 本地 CPU 零显存检索</label>
+          <label class="check-inline"><input type="checkbox" id="wiz-voice" /> 本地语音 (需独显)</label>
+          <label class="check-inline"><input type="checkbox" id="wiz-media" /> B 站与视频宫格</label>
+          <label class="check-inline"><input type="checkbox" id="wiz-stickers" /> 表情包扩展</label>
+        </div>
+        <div class="row-gap" style="justify-content:flex-end;margin-top:6px">
+          <button class="btn primary" id="btn-finish-wizard" type="button">保存初始化并运行 8 项体检</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部提示条 -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/schema-form.js?v=0.1.4"></script>
+  <script src="/static/app.js?v=0.1.4"></script>
+</body>
+</html>
